@@ -1,0 +1,20 @@
+{
+  "draft": {
+    "book": "courtyard",
+    "paragraphs": [
+      {"occurrence_id": "new-cover", "lines": ["槐树里社区路线修订", "工坊南门开放", "请先到新集合位置", "值班员在坡道旁"]},
+      {"occurrence_id": "meeting", "lines": ["南门集合位置", "沿扶手到蓝色标记", "靠左侧排队", "听到提示再通行"]},
+      {"occurrence_id": "rest", "lines": ["休息点", "座位在窗下"]}
+    ],
+    "references": [
+      {"reference_id": "read-detail", "source": "new-cover", "first": "meeting", "last": "meeting"},
+      {"reference_id": "to-reserve", "source": "meeting", "first": "rest", "last": "rest"}
+    ]
+  },
+  "lines_per_page": 4,
+  "entrances": [
+    {"name": "main", "page_id": "B"},
+    {"name": "detail", "page_id": "B"},
+    {"name": "cover", "page_id": "A"}
+  ]
+}

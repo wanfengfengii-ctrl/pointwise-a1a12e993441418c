@@ -1,0 +1,20 @@
+{
+  "draft": {
+    "book": "courtyard",
+    "paragraphs": [
+      {"occurrence_id": "cover", "lines": ["槐树里社区路线", "从工坊东门出发", "转弯前看详情页", "需要协助请向值班员举手"]},
+      {"occurrence_id": "x", "lines": ["在标记线内停一下", "等候值班员示意"]},
+      {"occurrence_id": "y", "lines": ["在标记线内停一下", "等候值班员示意"]},
+      {"occurrence_id": "reserve", "lines": ["备用等候点", "座位靠墙排列"]}
+    ],
+    "references": [
+      {"reference_id": "read-detail", "source": "cover", "first": "y", "last": "y"},
+      {"reference_id": "to-reserve", "source": "y", "first": "reserve", "last": "reserve"}
+    ]
+  },
+  "lines_per_page": 4,
+  "entrances": [
+    {"name": "main", "page_id": "A"},
+    {"name": "detail", "page_id": "B"}
+  ]
+}
