@@ -1,5 +1,6 @@
 import sqlite3
 
+from counter.pickup import handover_missing
 from handover.reconcile import reconcile_shift
 from handover.report import ShiftReport, make_report
 from handover.repository import HandoverRepository
@@ -12,6 +13,10 @@ def close_shift(connection: sqlite3.Connection, shift_id: str) -> ShiftReport:
     previous = repository.load_report_for_shift(shift_id)
     if previous is not None:
         return previous
+    missing = handover_missing(connection, shift_id)
+    if missing:
+        from counter.errors import Deferred
+        raise Deferred({'shift_id': shift_id, 'missing': missing})
     entries = reconcile_shift(connection, shift_id)
     return repository.seal_shift(make_report(shift_id, entries))
 

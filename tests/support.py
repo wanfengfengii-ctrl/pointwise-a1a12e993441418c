@@ -106,3 +106,49 @@ class WorkshopCase(unittest.TestCase):
 
     def report(self, handover_id, *, status=200):
         return self.request(f'/handovers/{handover_id}', status=status)
+
+    def machine(self, *, database=None):
+        database = database or self.database.with_name('machine.sqlite3')
+        server = serve(database, port=0, device=True)
+        self.addCleanup(server.server_close)
+        worker = Thread(
+            target=server.serve_forever, kwargs={'poll_interval': 0.02}, daemon=True
+        )
+        worker.start()
+
+        def stop_worker():
+            server.shutdown()
+            worker.join(timeout=5)
+            self.assertFalse(worker.is_alive(), 'pickup machine did not stop')
+
+        self.addCleanup(stop_worker)
+        return _Client(f'http://127.0.0.1:{server.server_port}', self, server, worker)
+
+
+class _Client:
+    def __init__(self, origin, case, server, worker):
+        self.origin = origin
+        self.case = case
+        self.server = server
+        self.worker = worker
+
+    def stop(self):
+        self.server.shutdown()
+        self.worker.join(timeout=5)
+        self.case.assertFalse(self.worker.is_alive(), 'pickup machine did not stop')
+
+    def request(self, path, payload=None, *, status=200):
+        headers = {}
+        body = None
+        if payload is not None:
+            body = json.dumps(payload).encode('utf-8')
+            headers['Content-Type'] = 'application/json'
+        request = Request(self.origin + path, data=body, headers=headers)
+        try:
+            response = self.case.opener.open(request, timeout=5)
+        except HTTPError as error:
+            response = error
+        with closing(response):
+            result = json.load(response)
+            self.case.assertEqual(response.code, status, result)
+        return result
